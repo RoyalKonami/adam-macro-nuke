@@ -25,8 +25,15 @@ BIOME_COLORS = config["biome_colors"]
 BIOMES = list(BIOME_COLORS)
 DO_NOT_SKIP_BIOMES = config["do_not_skip_biomes"]
 settings = config["settings"]  #puts the lists under the names settings
-with open(Path(__file__).parent/'biomestats.json', encoding="utf-8") as stats_file:
-    BIOME_STATS = json.load(stats_file)
+try:
+    with open(Path(__file__).parent/'biomestats.json', encoding="utf-8") as stats_file:
+        BIOME_STATS = json.load(stats_file)
+except:
+    with open(Path(__file__).parent/'biomestats.json', 'w', encoding="utf-8") as stats_file:
+        BIOME_STATS = {BIOMES[i+1]: 0 for i in range(len(BIOMES)-1)}
+        print(BIOME_STATS)
+        json.dump(BIOME_STATS, stats_file, indent=1)
+
 
 current_biome = "START"
 last_biome = None
@@ -117,7 +124,6 @@ def edit_stats(biome: str):
     """Raises the counter for the biome just occurred by one"""
     BIOME_STATS[biome] += 1
     with open(Path(__file__).parent / 'biomestatstemp.json', 'w', encoding="utf-8") as stats_file:
-        '''If the biomestats file doesn't exist, this will create it and add all the necessary information.'''
         json.dump(BIOME_STATS, file, indent=1)       # Dumps to a temporary file
     os.replace(Path(__file__).parent / 'biomestatstemp.json', Path(__file__).parent / 'biomestats.json')        # This makes sure the file can't get corrupted, since os.replace is atomic
 
@@ -205,7 +211,7 @@ with open(latest_log_file, 'r', encoding='utf-8', errors='ignore') as file:
             time.sleep(0.2)  #makes it so that if is_macro_open == 1 and macro_state == 0 the loop doesnt run every tick
         
         while True and macro_state == 1:
-            line = file.readline() 
+            line = file.readline()
             
             #rest if no new lines
             if not line:
@@ -232,9 +238,9 @@ with open(latest_log_file, 'r', encoding='utf-8', errors='ignore') as file:
 
             
             #compare for biomes
-            if biome_check: # "if var == true" is the same as "if var" -e
+            if biome_check:# "if var == true" is the same as "if var" -e
                 for biome in BIOMES:
-                    if biome in clean_line.upper():# i have no idea how this works. -e     me neither -a
+                    if biome in clean_line.upper(): # i have no idea how this works. -e     me neither -a
                         if current_biome != biome:
                             biome_change(biome)
                             edit_stats(biome) # These repeated in every single if statement -e
